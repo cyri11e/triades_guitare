@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triades guitare — Intervalles descendants &amp; complémentaires</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #475569;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 1050px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .spacer { flex: 1; }
+    button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    button:hover { background: #e2e8f0; }
+    button.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    button.secondary {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    #status {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 0 4px;
+    }
+    #canvas {
+      width: 100%;
+      max-width: 1050px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      background: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #canvas canvas {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+    }
+    .resume {
+      width: 100%;
+      max-width: 1050px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 22px;
+      line-height: 1.55;
+    }
+    .resume h2 { margin: 0 0 8px; font-size: 18px; }
+    .resume ul { margin: 0; padding-left: 20px; }
+    .resume li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav-group" aria-label="Navigation des fiches">
+      <button id="btnSommaire" type="button">Sommaire</button>
+      <button id="btnFiche1" type="button">1. Gamme majeure</button>
+      <button id="btnQuiz1" type="button">Quiz 1 (optionnel)</button>
+      <button id="btnFiche2" type="button">2. Intervalles</button>
+      <button id="btnQuiz2" type="button">Quiz 2 (optionnel)</button>
+      <button id="btnFiche3" type="button">3. Intervalles (partie 2)</button>
+      <button id="btnQuiz3" type="button">Quiz 3 (optionnel)</button>
+      <button id="btnFiche4" type="button">4. Les triades</button>
+      <button id="btnQuiz4" type="button">Quiz 4 (optionnel)</button>
+      <button id="btnFiche5" type="button">5. Triades &amp; gamme</button>
+      <button id="btnQuiz5" type="button">Quiz 5 (optionnel)</button>
+      <button id="btnFiche6" type="button">6. Accordage &amp; manche</button>
+      <button id="btnQuiz6" type="button">Quiz 6 (optionnel)</button>
+      <button id="btnFiche7" type="button">7. 2e renversement</button>
+      <button id="btnQuiz7" type="button">Quiz 7 (optionnel)</button>
+      <button id="btnFiche8" type="button">8. Position fondamentale</button>
+      <button id="btnFiche9" type="button">9. 1er renversement</button>
+    </nav>
+    <span class="spacer"></span>
+    <span id="status">Astuce : clique sur une note du manche pour l’entendre</span>
+    <button id="replay" class="secondary" type="button">↻ Rejouer</button>
+  </header>
+
+  <main id="canvas"></main>
+
+  <section id="resume0" class="resume">
+    <h2>Parcours libre — Triades guitare</h2>
+    <ul>
+      <li>Accède directement aux fiches ou aux quiz d’entraînement dans l’ordre que tu veux : <strong>aucun quiz n’est obligatoire</strong>.</li>
+      <li>Sur chaque fiche, clique sur les pastilles du manche (corde de Si) pour écouter la hauteur de chaque note.</li>
+    </ul>
+  </section>
+
+  <section id="resume1" class="resume" style="display:none">
+    <h2>À retenir : la gamme majeure</h2>
+    <ul>
+      <li>La gamme majeure comporte <strong>7 notes différentes</strong>, séparées essentiellement par des tons, sauf entre les degrés <strong>3–4 et 7–1</strong> : deux demi-tons.</li>
+      <li>Un <strong>intervalle</strong> est la distance entre deux notes.</li>
+      <li>La première note donne son nom à la gamme et s’appelle la <strong>tonique</strong>.</li>
+      <li>Les numéros des notes dans la gamme s’appellent les <strong>degrés</strong>.</li>
+      <li>Avant chaque tonique (degré 1), on retrouve le degré <strong>7</strong> un demi-ton plus bas (Si à vide → Do case 1).</li>
+    </ul>
+  </section>
+
+  <section id="resume2" class="resume" style="display:none">
+    <h2>À retenir : les intervalles</h2>
+    <ul>
+      <li>Le numéro d’un intervalle indique le <strong>nombre de notes ou de degrés parcourus</strong>, extrémités comprises.</li>
+      <li>Les intervalles <strong>majeurs</strong> ont une forme <strong>mineure</strong> (en descendant d'un demi ton): secondes, tierces, sixtes et septièmes.</li>
+      <li>Les intervalles <strong>justes</strong> (unisson, quarte, quinte, octave) peuvent être <strong>augmentés ou diminués (d'un demi ton)</strong>.</li>
+      <li>Les intervalles majeurs et mineurs peuvent aussi être augmentés ou diminués, plus rarement dans cette présentation.</li>
+      <li>Abréviations : <strong>2M</strong> = seconde majeure ; <strong>3M</strong> = tierce majeure ; <strong>5J</strong> = quinte juste (parfois notée 5P).</li>
+    </ul>
+  </section>
+
+  <section id="resume3" class="resume" style="display:none">
+    <h2>À retenir : intervalles descendants, complémentaires et les 3 mouvements</h2>
+    <ul>
+      <li><strong>Intervalles complémentaires :</strong> deux intervalles qui s’additionnent pour former une octave (<strong>12 demi-tons</strong>, somme des chiffres = <strong>9</strong>). Monter d’une <strong>quinte juste (↑5P)</strong> depuis Do grave ou descendre d’une <strong>quarte juste (↓4P)</strong> depuis Do aigu mène exactement sur la même note (<strong>Sol</strong>).</li>
+      <li>En renversant le sens (majeur ↔ mineur, juste ↔ juste), la quarte se ramène à la quinte, la sixte à la tierce et la septième à la seconde.</li>
+      <li>Au final, sans tenir compte de l’octave, il n’y a que <strong>3 sortes de mouvements</strong> : monter ou descendre d’une <strong>seconde</strong>, monter ou descendre d’une <strong>tierce</strong>, ou monter ou descendre d’une <strong>quinte</strong>.</li>
+    </ul>
+  </section>
+
+  <section id="resume4" class="resume" style="display:none">
+    <ul>
+      <li>Une triade est comme une petite gamme avec <strong>3 notes différentes</strong>.</li>
+      <li>La méthode rapide, pour trouver une triade dans ta gamme, est de partir de la note et <strong>sauter une note pour la suivante</strong>.</li>
+      <li>Recette de la triade : <strong>des 1, des 3, des 5, au moins un de chaque</strong>.</li>
+    </ul>
+  </section>
+
+  <section id="resume5" class="resume" style="display:none">
+    <h2>À retenir</h2>
+    <ul>
+      <li><strong>Quelle que soit la tonalité, la nature et la position des accords sont immuables</strong> : I (M) · ii (m) · iii (m) · IV (M) · V (M) · vi (m) · vii° (dim).</li>
+      <li>En sautant une note sur deux dans la gamme, on obtient directement les 3 notes (<strong>1, 3, 5</strong>) de chaque accord.</li>
+      <li>Aucune triade <strong>augmentée</strong> n’existe naturellement dans la gamme majeure.</li>
+    </ul>
+  </section>
+
+  <section id="resume6" class="resume" style="display:none">
+    <h2>À retenir</h2>
+    <ul>
+      <li>La guitare est accordée en <strong>quartes</strong> (E – A – D – G – B – e), <strong>SAUF G–B</strong> (tierce majeure).</li>
+      <li>Là où il y a un <strong>1</strong>, il y a un <strong>4</strong> en dessous (corde suivante) et un <strong>5</strong> au-dessus (corde précédente), <strong>SAUF G–B</strong>.</li>
+    </ul>
+  </section>
+
+  <section id="resume7" class="resume" style="display:none">
+    <h2>À retenir</h2>
+    <ul>
+      <li>Quand un accord commence par sa fondamentale, c’est la <strong>position fondamentale</strong> ; sinon, c’est un <strong>renversement</strong>.</li>
+      <li>En <strong>2e renversement (5 – 1 – 3)</strong>, reculer <strong>3 → b3</strong> d’une case donne mineur ; reculer aussi <strong>5 → d5</strong> donne diminué.</li>
+    </ul>
+  </section>
+
+  <section id="resume8" class="resume" style="display:none">
+    <h2>À retenir</h2>
+    <ul>
+      <li>En <strong>position fondamentale (1 – 3 – 5)</strong>, la fondamentale est sur la corde la plus grave du groupe de 3 cordes.</li>
+      <li>La règle de transformation reste identique : reculer <strong>3 → b3</strong> donne mineur, reculer aussi <strong>5 → d5</strong> donne diminué.</li>
+    </ul>
+  </section>
+
+  <section id="resume9" class="resume" style="display:none">
+    <h2>À retenir</h2>
+    <ul>
+      <li>En <strong>1er renversement (3 – 5 – 1)</strong>, la tierce (<strong>3</strong> ou <strong>b3</strong>) est sur la corde la plus grave, puis <strong>5</strong> et <strong>1</strong> vers l’aigu.</li>
+      <li>Les 3 formes couvrent tout le manche : <strong>1 – 3 – 5</strong> (fondamentale), <strong>3 – 5 – 1</strong> (1er renversement) et <strong>5 – 1 – 3</strong> (2e renversement).</li>
+    </ul>
+  </section>
+
+  <script src="app.js"></script>
+  <script src="fiche01.js"></script>
+  <script src="fiche02.js"></script>
+  <script src="fiche03.js"></script>
+  <script src="fiche04.js"></script>
+  <script src="fiche05.js"></script>
+  <script src="fiche06.js"></script>
+  <script src="fiche07.js"></script>
+  <script src="fiche08.js"></script>
+  <script src="fiche09.js"></script>
+  <script src="quiz01.js"></script>
+  <script src="quiz02.js"></script>
+  <script src="quiz03.js"></script>
+  <script src="quiz04.js"></script>
+  <script src="quiz05.js"></script>
+  <script src="quiz06.js"></script>
+  <script src="quiz07.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
