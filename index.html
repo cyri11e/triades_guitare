@@ -77,160 +77,24 @@
   </style>
 </head>
 <body>
-  <nav>
-    <button id="btnSommaire" class="active">Sommaire</button>
-    <button id="btnFiche1">1. Gamme majeure</button>
-    <button id="btnQuiz1">Quiz 1 (optionnel)</button>
-    <button id="btnFiche2">2. Intervalles</button>
-    <button id="btnQuiz2">Quiz 2 (optionnel)</button>
-    <button id="btnFiche3">3. Intervalles (partie 2)</button>
-    <button id="btnQuiz3">Quiz 3 (optionnel)</button>
-    <button id="btnFiche4">4. Les triades</button>
-    <button id="btnQuiz4">Quiz 4 (optionnel)</button>
-    <button id="btnFiche5">5. Triades &amp; gamme</button>
-    <button id="btnQuiz5">Quiz 5 (optionnel)</button>
-    <button id="btnFiche6">6. Accordage &amp; manche</button>
-    <button id="btnQuiz6">Quiz 6 (optionnel)</button>
-    <button id="btnFiche7">7. 2e renversement</button>
-    <button id="btnQuiz7">Quiz 7 (optionnel)</button>
-    <button id="btnFiche8">8. Position fondamentale</button>
-    <button id="btnFiche9">9. 1er renversement</button>
-    <button id="btnFiche10">10. Passage tierce / sixte</button>
-    <button id="btnFiche11">11. Passage quinte / quarte</button>
-  </nav>
+  <nav></nav>
 
   <div class="barre-statut">
-    <span id="status">Astuce : clique sur une note du manche pour l'entendre</span>
+    <span id="status">Accès libre aux fiches et aux quiz optionnels</span>
     <button id="replay" style="display:none;">↻ Rejouer</button>
   </div>
 
   <div id="canvas"></div>
 
-  <section id="resume0" class="resume">
-    <h2>Parcours libre — Triades guitare</h2>
-    <ul>
-      <li>Accède directement aux fiches ou aux quiz d'entraînement dans l'ordre que tu veux : <strong>aucun quiz n'est obligatoire</strong>.</li>
-      <li>Sur chaque fiche, clique sur les pastilles du manche (corde de Si) pour écouter la hauteur de chaque note.</li>
-    </ul>
-  </section>
-
-  <section id="resume1" class="resume" style="display:none;">
-    <h2>À retenir : la gamme majeure</h2>
-    <ul>
-      <li>La gamme majeure comporte <strong>7 notes différentes</strong>, séparées essentiellement par des tons, sauf entre les degrés <strong>3–4 et 7–1</strong> : deux demi-tons.</li>
-      <li>Un <strong>intervalle</strong> est la distance entre deux notes.</li>
-      <li>La première note donne son nom à la gamme et s'appelle la <strong>tonique</strong>.</li>
-      <li>Les numéros des notes dans la gamme s'appellent les <strong>degrés</strong>.</li>
-      <li>Avant chaque tonique (degré 1), on retrouve le degré <strong>7</strong> un demi-ton plus bas (Si à vide → Do case 1).</li>
-    </ul>
-  </section>
-
-  <section id="resume2" class="resume" style="display:none;">
-    <h2>À retenir : les intervalles</h2>
-    <ul>
-      <li>Le numéro d'un intervalle indique le <strong>nombre de notes ou de degrés parcourus</strong>, extrémités comprises.</li>
-      <li>Les intervalles <strong>majeurs</strong> ont une forme <strong>mineure</strong> (en descendant d'un demi ton): secondes, tierces, sixtes et septièmes.</li>
-      <li>Les intervalles <strong>justes</strong> (unisson, quarte, quinte, octave) peuvent être <strong>augmentés ou diminués (d'un demi ton)</strong>.</li>
-      <li>Les intervalles majeurs et mineurs peuvent aussi être augmentés ou diminués, plus rarement dans cette présentation.</li>
-      <li>Abréviations : <strong>2M</strong> = seconde majeure ; <strong>3M</strong> = tierce majeure ; <strong>5J</strong> = quinte juste (parfois notée 5P).</li>
-    </ul>
-  </section>
-
-  <section id="resume3" class="resume" style="display:none;">
-    <h2>À retenir : intervalles descendants, complémentaires et les 3 mouvements</h2>
-    <ul>
-      <li><strong>Intervalles complémentaires :</strong> deux intervalles qui s'additionnent pour former une octave (<strong>12 demi-tons</strong>, somme des chiffres = <strong>9</strong>). Monter d'une <strong>quinte juste (↑5P)</strong> depuis Do grave ou descendre d'une <strong>quarte juste (↓4P)</strong> depuis Do aigu mène exactement sur la même note (<strong>Sol</strong>).</li>
-      <li>En renversant le sens (majeur ↔ mineur, juste ↔ juste), la quarte se ramène à la quinte, la sixte à la tierce et la septième à la seconde.</li>
-      <li>Au final, sans tenir compte de l'octave, il n'y a que <strong>3 sortes de mouvements</strong> : monter ou descendre d'une <strong>seconde</strong>, monter ou descendre d'une <strong>tierce</strong>, ou monter ou descendre d'une <strong>quinte</strong>.</li>
-    </ul>
-  </section>
-
-  <section id="resume4" class="resume" style="display:none;">
-    <ul>
-      <li>Une triade est comme une petite gamme avec <strong>3 notes différentes</strong>.</li>
-      <li>La méthode rapide, pour trouver une triade dans ta gamme, est de partir de la note et <strong>sauter une note pour la suivante</strong>.</li>
-      <li>Recette de la triade : <strong>des 1, des 3, des 5, au moins un de chaque</strong>.</li>
-    </ul>
-  </section>
-
-  <section id="resume5" class="resume" style="display:none;">
-    <h2>À retenir</h2>
-    <ul>
-      <li><strong>Quelle que soit la tonalité, la nature et la position des accords sont immuables</strong> : I (M) · ii (m) · iii (m) · IV (M) · V (M) · vi (m) · vii° (dim).</li>
-      <li>En sautant une note sur deux dans la gamme, on obtient directement les 3 notes (<strong>1, 3, 5</strong>) de chaque accord.</li>
-      <li>Aucune triade <strong>augmentée</strong> n'existe naturellement dans la gamme majeure.</li>
-    </ul>
-  </section>
-
-  <section id="resume6" class="resume" style="display:none;">
-    <h2>À retenir</h2>
-    <ul>
-      <li>La guitare est accordée en <strong>quartes</strong> (E – A – D – G – B – e), <strong>SAUF G–B</strong> (tierce majeure).</li>
-      <li>Là où il y a un <strong>1</strong>, il y a un <strong>4</strong> en dessous (corde suivante) et un <strong>5</strong> au-dessus (corde précédente), <strong>SAUF G–B</strong>.</li>
-    </ul>
-  </section>
-
-  <section id="resume7" class="resume" style="display:none;">
-    <h2>À retenir</h2>
-    <ul>
-      <li>Quand un accord commence par sa fondamentale, c'est la <strong>position fondamentale</strong> ; sinon, c'est un <strong>renversement</strong>.</li>
-      <li>En <strong>2e renversement (5 – 1 – 3)</strong>, reculer <strong>3 → b3</strong> d'une case donne mineur ; reculer aussi <strong>5 → d5</strong> donne diminué.</li>
-    </ul>
-  </section>
-
-  <section id="resume8" class="resume" style="display:none;">
-    <h2>À retenir</h2>
-    <ul>
-      <li>En <strong>position fondamentale (1 – 3 – 5)</strong>, la fondamentale est sur la corde la plus grave du groupe de 3 cordes.</li>
-      <li>La règle de transformation reste identique : reculer <strong>3 → b3</strong> donne mineur, reculer aussi <strong>5 → d5</strong> donne diminué.</li>
-    </ul>
-  </section>
-
-  <section id="resume9" class="resume" style="display:none;">
-    <h2>À retenir</h2>
-    <ul>
-      <li>En <strong>1er renversement (3 – 5 – 1)</strong>, la tierce (<strong>3</strong> ou <strong>b3</strong>) est sur la corde la plus grave, puis <strong>5</strong> et <strong>1</strong> vers l'aigu.</li>
-      <li>Les 3 formes couvrent tout le manche : <strong>1 – 3 – 5</strong> (fondamentale), <strong>3 – 5 – 1</strong> (1er renversement) et <strong>5 – 1 – 3</strong> (2e renversement).</li>
-    </ul>
-  </section>
-
-  <section id="resume10" class="resume" style="display:none;">
-    <h2>À retenir : passage de tierce / sixte</h2>
-    <ul>
-      <li>Deux triades séparées d'une tierce partagent toujours <strong>2 notes communes</strong> : sur le même set de 3 cordes, <strong>une seule note bouge</strong> d'une note dans la gamme.</li>
-      <li>Monter d'une tierce (ex. <strong>I → iii</strong>) : on recule la <strong>fondamentale</strong> d'une note dans la gamme.</li>
-      <li>Monter d'une sixte (= descendre d'une tierce, ex. <strong>I → vi</strong>) : on avance la <strong>quinte</strong> d'une note dans la gamme.</li>
-    </ul>
-  </section>
-
-  <section id="resume11" class="resume" style="display:none;">
-    <h2>À retenir : passage de quinte / quarte</h2>
-    <ul>
-      <li>Deux triades séparées d'une quinte ou d'une quarte partagent <strong>1 note commune</strong> : sur le même set de 3 cordes, <strong>deux notes bougent</strong> d'une note dans la gamme.</li>
-      <li>Monter d'une quinte (= descendre d'une quarte, ex. <strong>I → V</strong>) : la <strong>quinte</strong> ne bouge pas, fondamentale et tierce reculent d'une note dans la gamme.</li>
-      <li>Descendre d'une quinte (= monter d'une quarte, ex. <strong>I → IV</strong>) : la <strong>fondamentale</strong> ne bouge pas, tierce et quinte avancent d'une note dans la gamme.</li>
-    </ul>
-  </section>
+  <section id="resume" class="resume"></section>
 
   <script src="app.js"></script>
-  <script src="fiche01.js"></script>
-  <script src="quiz01.js"></script>
-  <script src="fiche02.js"></script>
-  <script src="quiz02.js"></script>
-  <script src="fiche03.js"></script>
-  <script src="quiz03.js"></script>
-  <script src="fiche04.js"></script>
-  <script src="quiz04.js"></script>
-  <script src="fiche05.js"></script>
-  <script src="quiz05.js"></script>
-  <script src="fiche06.js"></script>
-  <script src="quiz06.js"></script>
-  <script src="fiche07.js"></script>
-  <script src="quiz07.js"></script>
-  <script src="fiche08.js"></script>
-  <script src="fiche09.js"></script>
-  <script src="fiche10.js"></script>
-  <script src="fiche11.js"></script>
+  <script src="manifeste.js"></script>
+  <script>
+    MANIFESTE.forEach(item => {
+      document.write(`<script src="${item.id}.js"><\/script>`);
+    });
+  </script>
   <script src="sketch.js"></script>
 </body>
 </html>

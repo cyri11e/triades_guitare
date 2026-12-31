@@ -32,10 +32,10 @@ const Fiche01 = (() => {
     // Les 3 demi-tons mis en valeur : 7–1 grave (Si–Do), 3–4 (Mi–Fa), 7–1 aigu (Si–Do)
     const paires = [
       [-1, 0],
-,
+      [2, 3] ,
       [6, 7]
     ];
-    const pasNote = 260;
+    const pasNote = 160;
     const pauseEntrePaires = 520;
 
     paires.forEach(([a, b], p) => {
