@@ -3,15 +3,56 @@ const Fiche01 = (() => {
   const xNote = i => 245 + i * 98;
   const yManche = 472;
   const hManche = 114;
+
   let start = 0;
   let finAnimation = 0;
   let noteActive = -99;
   let activeJusqua = 0;
+  let dernierCount = 0;
+  let hoverPrecedent = null;
+  let timersDemiTons = [];
+
+  function freqParIndex(idx) {
+    return idx === -1 ? freqSiVide : freqs[idx];
+  }
+
+  function activerNote(idx, duree = 450) {
+    noteActive = idx;
+    activeJusqua = millis() + duree;
+    jouerNote(freqParIndex(idx));
+  }
+
+  function viderTimers() {
+    timersDemiTons.forEach(id => clearTimeout(id));
+    timersDemiTons = [];
+  }
+
+  function lancerSequenceDemiTons() {
+    viderTimers();
+    // Les 3 demi-tons mis en valeur : 7–1 grave (Si–Do), 3–4 (Mi–Fa), 7–1 aigu (Si–Do)
+    const paires = [
+      [-1, 0],
+,
+      [6, 7]
+    ];
+    const pasNote = 260;
+    const pauseEntrePaires = 520;
+
+    paires.forEach(([a, b], p) => {
+      const base = 350 + p * (pasNote + pauseEntrePaires);
+      timersDemiTons.push(setTimeout(() => activerNote(a, 320), base));
+      timersDemiTons.push(setTimeout(() => activerNote(b, 420), base + pasNote));
+    });
+  }
 
   function reset() {
+    viderTimers();
     start = millis();
     finAnimation = 0;
     noteActive = -99;
+    activeJusqua = 0;
+    dernierCount = 0;
+    hoverPrecedent = null;
   }
 
   function segment(x1, x2, y, c, txt, above) {
@@ -36,7 +77,7 @@ const Fiche01 = (() => {
     text('LA GAMME MAJEURE', 525, 42);
     fill(71, 85, 105);
     textSize(16);
-    text(' Exemple Do majeur • corde de Si (clique sur une pastille pour écouter)', 525, 72);
+    text('Exemple Do majeur • corde de Si (survole ou clique sur la portée ou le manche)', 525, 72);
 
     fill(30);
     textAlign(LEFT, BASELINE);
@@ -55,19 +96,42 @@ const Fiche01 = (() => {
     text('2. Sur la corde de Si', 50, 418);
     const yMid = dessinerManche(yManche, hManche);
 
-    const count = Math.min(8, 1 + Math.floor((millis() - start) / 750));
-    if (count === 8 && finAnimation === 0) finAnimation = millis();
     const maintenant = millis();
+    const count = Math.min(8, 1 + Math.floor((maintenant - start) / 750));
+
+    // Joue chaque note dès son apparition
+    if (count > dernierCount) {
+      dernierCount = count;
+      activerNote(count - 1, 520);
+    }
+
+    // Déclenche la mise en valeur sonore des 3 demi-tons une fois l'animation terminée
+    if (count === 8 && finAnimation === 0) {
+      finAnimation = maintenant;
+      lancerSequenceDemiTons();
+    }
 
     for (let i = 0; i < count; i++) {
       const x = xNote(i);
       const y = 270 - i * 10;
+      const estActive = noteActive === i && maintenant < activeJusqua;
       const c = i === 0 || i === 7 ? rouge : bleu;
+
       if (i === 0) {
         stroke(60);
         strokeWeight(1.5);
         line(x - 17, y, x + 17, y);
       }
+      if (estActive) {
+        noStroke();
+        fill(255, 255, 255, 210);
+        ellipse(x, y, 29, 22);
+        noFill();
+        stroke(c);
+        strokeWeight(2);
+        ellipse(x, y, 27, 20);
+      }
+
       noStroke();
       fill(c);
       ellipse(x, y, 19, 14);
@@ -89,7 +153,7 @@ const Fiche01 = (() => {
       dessinerPastille(
         xCase(cases[i]), yMid, c, i === 7 ? '1' : i + 1,
         lettres[i], noms[i], yManche, hManche,
-        noteActive === i && maintenant < activeJusqua
+        estActive
       );
     }
 
@@ -97,6 +161,15 @@ const Fiche01 = (() => {
       const pulse = 0.5 + 0.5 * Math.abs(Math.sin((maintenant - finAnimation) * 0.006));
       const px = 173;
       const py = 280;
+      const siActive = noteActive === -1 && maintenant < activeJusqua;
+
+      if (siActive) {
+        noFill();
+        stroke(bleu);
+        strokeWeight(2);
+        ellipse(px, py, 27, 20);
+      }
+
       noStroke();
       fill(bleu);
       ellipse(px, py, 19, 14);
@@ -116,7 +189,7 @@ const Fiche01 = (() => {
 
       dessinerPastille(
         xCase(0), yMid, bleu, '7', 'B', 'Si', yManche, hManche,
-        noteActive === -1 && maintenant < activeJusqua
+        siActive
       );
 
       noFill();
@@ -169,24 +242,42 @@ const Fiche01 = (() => {
   function cibleNote(x, y) {
     const yMid = yManche + hManche / 2;
     const count = Math.min(8, 1 + Math.floor((millis() - start) / 750));
+
+    // Pastilles sur le manche
     if (count === 8 && dist(x, y, xCase(0), yMid) <= 22) return -1;
     for (let i = 0; i < count; i++) {
       if (dist(x, y, xCase(cases[i]), yMid) <= 22) return i;
     }
+
+    // Notes sur la portée (tête de note + hampe)
+    if (count === 8 && Math.abs(x - 173) <= 18 && y >= 240 && y <= 296) return -1;
+    for (let i = 0; i < count; i++) {
+      const xn = xNote(i);
+      const yn = 270 - i * 10;
+      if (Math.abs(x - xn) <= 18 && y >= yn - 40 && y <= yn + 16) return i;
+    }
+
     return null;
   }
 
   function click(x, y) {
     const idx = cibleNote(x, y);
     if (idx === null) return false;
-    noteActive = idx;
-    activeJusqua = millis() + 450;
-    jouerNote(idx === -1 ? freqSiVide : freqs[idx]);
+    viderTimers();
+    activerNote(idx, 450);
     return true;
   }
 
   function isHover(x, y) {
-    return cibleNote(x, y) !== null;
+    const idx = cibleNote(x, y);
+    if (idx !== hoverPrecedent) {
+      hoverPrecedent = idx;
+      if (idx !== null) {
+        viderTimers();
+        activerNote(idx, 450);
+      }
+    }
+    return idx !== null;
   }
 
   return { reset, draw, click, isHover };

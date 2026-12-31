@@ -96,10 +96,30 @@ const Fiche05 = (() => {
     return 261.63 * Math.pow(2, st / 12);
   }
 
+  let timersAccord = [];
+
   function jouerAccord(acc) {
-    acc.sts.forEach((s, k) => setTimeout(() => jouerNote(freq(s)), k * 140));
-    setTimeout(() => acc.sts.forEach(s => jouerNote(freq(s))), 500);
+    timersAccord.forEach(id => clearTimeout(id));
+    timersAccord = [];
+
+    const pasArpege = 320;     // 0 ms, 220 ms, 440 ms : arpège plus posé
+    const respiration = 620;   // silence / tenue avant l'accord complet
+    const departAccord = (acc.sts.length - 1) * pasArpege + respiration; // 960 ms
+
+    acc.sts.forEach((s, k) => {
+      timersAccord.push(setTimeout(() => jouerNote(freq(s)), k * pasArpege));
+    });
+
+    timersAccord.push(
+      setTimeout(() => {
+        // Léger brossé de 18 ms entre cordes pour éviter l'attaque mécanique simultanée
+        acc.sts.forEach((s, k) => {
+          timersAccord.push(setTimeout(() => jouerNote(freq(s)), k * 18));
+        });
+      }, departAccord)
+    );
   }
+
 
   function selectionnerAccord(i) {
     modeLibre = true;

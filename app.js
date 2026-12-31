@@ -10,36 +10,148 @@ const GuitareApp = (() => {
   const violet = '#7c3aed';
   const xCase = f => (f === 0 ? 84 : 105 + (f - 0.5) * 65);
 
-  let audioCtx = null;
+    let audioCtx = null;
+  let busMaster = null;
+  const cacheCordes = new Map();
+
+  function creerReverbPiece(duree = 1.1, declin = 3.2) {
+    const sr = audioCtx.sampleRate;
+    const taille = Math.floor(sr * duree);
+    const ir = audioCtx.createBuffer(2, taille, sr);
+
+    for (let ch = 0; ch < 2; ch++) {
+      const canal = ir.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < taille; i++) {
+        const env = Math.pow(1 - i / taille, declin);
+        const bruit = Math.random() * 2 - 1;
+        // Réverbération mate adaptée aux cordes nylon
+        prev = 0.72 * prev + 0.28 * bruit;
+        canal[i] = prev * env;
+      }
+    }
+    return ir;
+  }
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const corps = audioCtx.createBiquadFilter();
+      corps.type = 'peaking';
+      corps.frequency.setValueAtTime(190, audioCtx.currentTime);
+      corps.Q.setValueAtTime(1.0, audioCtx.currentTime);
+      corps.gain.setValueAtTime(4.0, audioCtx.currentTime);
+
+      const douceur = audioCtx.createBiquadFilter();
+      douceur.type = 'lowpass';
+      douceur.frequency.setValueAtTime(2600, audioCtx.currentTime);
+
+      const dryGain = audioCtx.createGain();
+      dryGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
+
+      const reverb = audioCtx.createConvolver();
+      reverb.buffer = creerReverbPiece(1.1, 3.2);
+
+      const wetGain = audioCtx.createGain();
+      wetGain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-10, audioCtx.currentTime);
+      comp.knee.setValueAtTime(12, audioCtx.currentTime);
+      comp.ratio.setValueAtTime(12, audioCtx.currentTime);
+      comp.attack.setValueAtTime(0.003, audioCtx.currentTime);
+      comp.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+      busMaster = audioCtx.createGain();
+      busMaster.gain.setValueAtTime(0.75, audioCtx.currentTime);
+
+      busMaster.connect(corps);
+      corps.connect(douceur);
+
+      douceur.connect(dryGain);
+      douceur.connect(reverb);
+      reverb.connect(wetGain);
+
+      dryGain.connect(comp);
+      wetGain.connect(comp);
+      comp.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function creerBufferCorde(freq) {
+    const cle = Math.round(freq * 10);
+    if (cacheCordes.has(cle)) return cacheCordes.get(cle);
+
+    const sr = audioCtx.sampleRate;
+    const duree = 1.65;
+    const taille = Math.floor(sr * duree);
+    const buffer = audioCtx.createBuffer(1, taille, sr);
+    const data = buffer.getChannelData(0);
+
+    const periode = Math.max(2, Math.round(sr / freq));
+    const ligne = new Float32Array(periode);
+
+    // Pincement au doigt : attaque plus ronde et chaude que le médiator
+    let prev = 0;
+    for (let i = 0; i < periode; i++) {
+      const bruit = Math.random() * 2 - 1;
+      prev = 0.8 * prev + 0.2 * bruit;
+      ligne[i] = prev;
+    }
+
+    // Amortissement nylon : aigus plus vite adoucis
+    const amortissement = freq < 200 ? 0.996 : freq < 400 ? 0.9948 : 0.993;
+    let idx = 0;
+    let precedent = 0;
+    for (let n = 0; n < taille; n++) {
+      const courant = ligne[idx];
+      const filtre = 0.5 * (courant + precedent) * amortissement;
+      precedent = courant;
+      ligne[idx] = filtre;
+      data[n] = courant;
+      idx = (idx + 1) % periode;
+    }
+
+    // Normalisation homogène d'une note à l'autre
+    let pic = 0;
+    for (let n = 0; n < taille; n++) {
+      const v = Math.abs(data[n]);
+      if (v > pic) pic = v;
+    }
+    const echelle = pic > 0 ? 0.85 / pic : 1;
+    for (let n = 0; n < taille; n++) {
+      data[n] *= echelle;
+    }
+
+    cacheCordes.set(cle, buffer);
+    return buffer;
+  }
+
   function jouerNote(freq) {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      initAudio();
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
+      const src = audioCtx.createBufferSource();
+      src.buffer = creerBufferCorde(freq);
+
+      src.detune.setValueAtTime((Math.random() - 0.5) * 4, now);
+
       const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(freq * 2, now);
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2200, now);
-      filter.frequency.exponentialRampToValueAtTime(520, now + 0.75);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.9);
-      osc.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc2.start(now);
-      osc.stop(now + 0.92);
-      osc2.stop(now + 0.92);
+      const niveau = 0.24 + (Math.random() - 0.5) * 0.03;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(niveau, now + 0.008);
+      gain.gain.setValueAtTime(niveau, now + 1.38);
+      gain.gain.linearRampToValueAtTime(0, now + 1.63);
+
+      src.connect(gain);
+      gain.connect(busMaster);
+      src.start(now);
+      src.stop(now + 1.65);
     } catch (_) {}
   }
+
 
   function dessinerManche(yTop, hauteur) {
     const yMid = yTop + hauteur / 2;
