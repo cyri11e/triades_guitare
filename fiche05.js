@@ -1,6 +1,9 @@
 const Fiche05 = (() => {
   const { bleu, rouge, violet, jouerNote } = GuitareApp;
   const orange = '#d97706';
+  const jauneBande = 'rgba(253, 224, 71, 0.35)';
+  const jauneBandeBord = 'rgba(234, 179, 8, 0.45)';
+  const jaunePastille = '#fde047';
 
   const gamme = [
     { nom: 'Do', lettre: 'C', st: 0 },
@@ -14,15 +17,26 @@ const Fiche05 = (() => {
 
   // 11 colonnes affichées : 1 2 3 4 5 6 7 1 2 3 4 (C D E F G A B C D E F) puis "..." à la place de Sol (G)
   const nbCols = 11;
+  const nbCases = 20; // Demi-tons 0 (Do) à 19 (Sol aigu / "...") : 1 case = 1 frette
   const stCols = Array.from({ length: 13 }, (_, c) => gamme[c % 7].st + Math.floor(c / 7) * 12);
   const romains = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
-  const dureeEtape = 1200;
+  const nomsDegres = [
+    'Tonique',
+    'Sus-tonique',
+    'Médiant',
+    'Sous-dominant',
+    'Dominant',
+    'Sous-médiant',
+    'Sensible'
+  ];
 
+  const dureeEtape = 1200;
+  const dureeCommunes = 2600;
   let depart = 0;
   let modeLibre = false;
   let nbRevelees = 1;
   let indexActif = 0;
-  let dernierSon = -1;
+  let debutCommunes = -Infinity;
 
   function construireDepuisDegre(i) {
     const n1 = gamme[i];
@@ -62,10 +76,12 @@ const Fiche05 = (() => {
     return {
       i,
       romain: romains[i],
+      nomDegre: nomsDegres[i],
       n1,
       n3,
       n5,
       cols: [i, i + 2, i + 4],
+      classesNotes: [i % 7, (i + 2) % 7, (i + 4) % 7],
       sts: [st1, st3, st5],
       nature,
       suffixe,
@@ -85,34 +101,44 @@ const Fiche05 = (() => {
     setTimeout(() => acc.sts.forEach(s => jouerNote(freq(s))), 500);
   }
 
+  function selectionnerAccord(i) {
+    modeLibre = true;
+    nbRevelees = 7;
+    indexActif = i;
+    debutCommunes = millis();
+    jouerAccord(construireDepuisDegre(i));
+  }
+
   function reset() {
     depart = millis();
     modeLibre = false;
     nbRevelees = 1;
     indexActif = 0;
-    dernierSon = -1;
+    debutCommunes = -Infinity;
   }
 
-  // Tableau resserré et centré (largeur 770 px au lieu de 934 px) avec polices agrandies
+  // Grille façon manche de guitare : 1 case = 1 demi-ton (20 cases de 33 px = 660 px)
   const tabX = 140;
-  const tabW = 770;
-  const xStart = 216;
-  const pxParPas = 29; // F aigu (pas 17) à x = 709, "..." à la place de Sol (pas 19) à x = 767
-  const xCol = c => xStart + stCols[c] * pxParPas;
+  const tabW = 810;
+  const grilleX = 216;
+  const caseW = 33;
+  const xCase = st => grilleX + st * caseW;
+  const xCol = c => xCase(stCols[c]) + caseW / 2;
 
-  const yDegAccordHaut = 112;
-  const yDegGamme = 152;
-  const yNoteGamme = 194;
+  const yGrille = 92;
+  const hLigne = 40;
+  const yDegAccordHaut = yGrille + hLigne * 0.5;
+  const yDegGamme = yGrille + hLigne * 1.5;
+  const yNoteGamme = yGrille + hLigne * 2.5;
   const yListeStart = 258;
   const pasLigne = 44;
 
-  const zEcouter = { x: 604, y: 590, w: 142, h: 38 };
-  const zRevoir = { x: 754, y: 590, w: 136, h: 38 };
+  const zEcouter = { x: 644, y: 590, w: 142, h: 38 };
+  const zRevoir = { x: 794, y: 590, w: 136, h: 38 };
 
   function dans(x, y, z) {
     return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
   }
-
   function draw() {
     background(248);
 
@@ -121,10 +147,6 @@ const Fiche05 = (() => {
       if (idx < 7) {
         nbRevelees = idx + 1;
         indexActif = idx;
-        if (idx !== dernierSon) {
-          dernierSon = idx;
-          jouerAccord(construireDepuisDegre(idx));
-        }
       } else {
         modeLibre = true;
         nbRevelees = 7;
@@ -133,19 +155,21 @@ const Fiche05 = (() => {
 
     const actif = construireDepuisDegre(indexActif);
     const rolesAccord = ['1', actif.deg3, actif.deg5];
+    const afficherCommunes = modeLibre && (millis() - debutCommunes) < dureeCommunes;
+    const colsCommunes = afficherCommunes ? actif.cols.filter(c => c <= 11) : [];
 
     // Titre
     noStroke();
     fill(30);
     textAlign(CENTER, BASELINE);
     textSize(26);
-    text('LES TRIADES DE LA GAMME MAJEURE', 525, 36);
+    text('LES TRIADES DE LA GAMME MAJEURE', 545, 36);
 
     fill(71, 85, 105);
     textSize(14.5);
-    text('Gamme sur 2 octaves (1 à 4) : les degrés 3–4 et 7–1 sont rapprochés, et on prend une note sur deux.', 525, 64);
+    text('1 case = 1 demi-ton (frette) : les degrés 3–4 et 7–1 se touchent, et on prend une note sur deux.', 545, 64);
 
-    // Bandeau de la gamme resserré
+    // Bandeau de la gamme avec tableau à cases visibles (type manche)
     fill('#ffffff');
     stroke('#cbd5e1');
     strokeWeight(1.5);
@@ -155,11 +179,43 @@ const Fiche05 = (() => {
     textAlign(LEFT, CENTER);
     fill(actif.couleur);
     textSize(13);
-    text('Accord', tabX + 12, yDegAccordHaut);
-    fill('#64748b');
-    text('Degré', tabX + 12, yDegGamme);
-    text('Note', tabX + 12, yNoteGamme);
+    text('Accord', tabX + 14, yDegAccordHaut);
 
+    fill('#64748b');
+    text('Degré', tabX + 14, yDegGamme);
+    text('Note', tabX + 14, yNoteGamme);
+
+    // Dessin de toutes les cases (frettes) pour les 3 lignes
+    for (let st = 0; st < nbCases; st++) {
+      const cx = xCase(st);
+      const colIndex = stCols.slice(0, nbCols + 1).indexOf(st);
+      const estNoteGamme = colIndex !== -1;
+      const posDansAccord = estNoteGamme ? actif.cols.indexOf(colIndex) : -1;
+      const estPrise = posDansAccord !== -1;
+
+      for (let r = 0; r < 3; r++) {
+        const cy = yGrille + r * hLigne;
+        if (estPrise) {
+          fill(actif.fond);
+        } else if (estNoteGamme) {
+          fill('#ffffff');
+        } else {
+          fill('#f1f5f9');
+        }
+        stroke('#cbd5e1');
+        strokeWeight(1);
+        rect(cx, cy, caseW, hLigne);
+      }
+
+      if (estPrise) {
+        noFill();
+        stroke(actif.couleur);
+        strokeWeight(2);
+        rect(cx, yGrille, caseW, hLigne * 3);
+      }
+    }
+
+    // Contenu des notes de la gamme (colonnes 0 à 10)
     for (let c = 0; c < nbCols; c++) {
       const x = xCol(c);
       const deg = (c % 7) + 1;
@@ -167,92 +223,150 @@ const Fiche05 = (() => {
       const posDansAccord = actif.cols.indexOf(c);
       const estPrise = posDansAccord !== -1;
 
-      if (estPrise) {
-        fill(actif.fond);
-        stroke(actif.couleur);
-        strokeWeight(1.8);
-        rect(x - 16, 92, 32, 120, 8);
+      noStroke();
+      textAlign(CENTER, CENTER);
 
-        // Degré de l'accord en haut (1, 3/b3, 5/d5)
-        noStroke();
+      if (estPrise) {
         fill(actif.couleur);
-        textAlign(CENTER, CENTER);
-        textSize(16.5);
+        textSize(15.5);
         text(rolesAccord[posDansAccord], x, yDegAccordHaut);
       }
 
-      // Degré de la gamme
-      noStroke();
-      textAlign(CENTER, CENTER);
       fill(estPrise ? actif.couleur : 40);
-      textSize(19);
+      textSize(17.5);
       text(deg, x, yDegGamme);
 
-      // Note (C, D, E, F, G, A, B, C, D, E, F)
-      fill(estPrise ? 20 : '#64748b');
-      textSize(19);
+      fill(estPrise ? 20 : '#475569');
+      textSize(17.5);
       text(g.lettre, x, yNoteGamme);
     }
 
-    // Points de suspension "..." à la place de Sol (colonne 11)
+    // Points de suspension "..." à la place de Sol (colonne 11, case 19)
     const xSuite = xCol(11);
     const suitePrise = actif.cols.includes(11);
-    if (suitePrise) {
-      fill(actif.fond);
-      stroke(actif.couleur);
-      strokeWeight(1.8);
-      rect(xSuite - 16, 92, 32, 120, 8);
-      noStroke();
-      fill(actif.couleur);
-      textAlign(CENTER, CENTER);
-      textSize(16.5);
-      text(rolesAccord[actif.cols.indexOf(11)], xSuite, yDegAccordHaut);
-    }
+
     noStroke();
     textAlign(CENTER, CENTER);
+    if (suitePrise) {
+      fill(actif.couleur);
+      textSize(15.5);
+      text(rolesAccord[actif.cols.indexOf(11)], xSuite, yDegAccordHaut);
+    }
+
     fill(suitePrise ? actif.couleur : '#64748b');
-    textSize(19);
+    textSize(17.5);
     text('...', xSuite, yDegGamme);
     text('...', xSuite, yNoteGamme);
 
-    // Liste qui se constitue dessous, alignée sous l'espacement réel des colonnes
+    // Fonds des lignes de la liste des accords
     for (let i = 0; i < nbRevelees; i++) {
       const a = construireDepuisDegre(i);
       const y = yListeStart + i * pasLigne;
       const estActif = i === indexActif;
-      const roles = ['1', a.deg3, a.deg5];
-      const notes = [a.n1, a.n3, a.n5];
+      const nbCom = a.classesNotes.filter(cl => actif.classesNotes.includes(cl)).length;
+      const estEstompee = afficherCommunes && !estActif && nbCom === 0;
 
-      fill(estActif ? a.fond : '#ffffff');
+      fill(estActif ? a.fond : estEstompee ? '#f8fafc' : '#ffffff');
       stroke(estActif ? a.couleur : '#e2e8f0');
       strokeWeight(estActif ? 2 : 1.1);
       rect(tabX, y - 18, tabW, 36, 8);
+    }
 
-      // Chiffre romain à gauche (I, ii, iii…)
+    // Bandes jaunes verticales temporaires sur les 3 colonnes de l'accord actif
+    if (afficherCommunes) {
+      const yTopBande = yListeStart - 18;
+      const hBande = (nbRevelees - 1) * pasLigne + 36;
+      fill(jauneBande);
+      stroke(jauneBandeBord);
+      strokeWeight(1);
+      colsCommunes.forEach(c => {
+        rect(xCol(c) - 16, yTopBande, 32, hBande, 6);
+      });
+    }
+
+    // Contenu de chaque ligne : liaison fondamentale, surlignage jaune dans et hors colonne, compteur
+    for (let i = 0; i < nbRevelees; i++) {
+      const a = construireDepuisDegre(i);
+      const y = yListeStart + i * pasLigne;
+      const estActif = i === indexActif;
+      const nbCom = a.classesNotes.filter(cl => actif.classesNotes.includes(cl)).length;
+      const estEstompee = afficherCommunes && !estActif && nbCom === 0;
+
+      if (estEstompee) drawingContext.globalAlpha = 0.35;
+
       noStroke();
       fill(a.couleur);
       textAlign(LEFT, CENTER);
       textSize(16);
       text(a.romain, tabX + 14, y);
 
-      // Les 3 colonnes de l'accord alignées verticalement sous la gamme
-      a.cols.forEach((col, k) => {
-        if (col > 11) return;
+      const colsFond = a.cols.filter(col => col <= 11);
+
+      // Trait horizontal reliant les 3 notes de la position fondamentale
+      if (colsFond.length >= 2) {
+        stroke(a.couleur);
+        strokeWeight(afficherCommunes && !estActif ? 1.2 : 2);
+        line(xCol(colsFond[0]), y, xCol(colsFond[colsFond.length - 1]), y);
+      }
+
+      const colsLigne = [...colsFond];
+      if (afficherCommunes && !estActif) {
+        colsCommunes.forEach(col => {
+          if (a.classesNotes.includes(col % 7) && !colsLigne.includes(col)) {
+            colsLigne.push(col);
+          }
+        });
+      }
+
+      colsLigne.forEach(col => {
         const x = xCol(col);
-        fill(a.couleur);
+        const degGamme = (col % 7) + 1;
+        const estFond = colsFond.includes(col);
+        const estCommune = afficherCommunes && !estActif && actif.classesNotes.includes(col % 7);
+
+        if (estCommune) {
+          // Pastille jaune franc identique dans et hors colonne
+          noStroke();
+          fill(jaunePastille);
+          rect(x - 16, y - 16, 32, 32, 7);
+
+          fill(actif.fond);
+          stroke(actif.couleur);
+          strokeWeight(2.8);
+          circle(x, y, 30);
+          noStroke();
+          fill(actif.couleur);
+        } else if (estFond) {
+          fill(a.fond);
+          stroke(a.couleur);
+          strokeWeight(afficherCommunes && !estActif ? 1.2 : 1.8);
+          circle(x, y, 26);
+          noStroke();
+          fill(a.couleur);
+        } else {
+          noStroke();
+          fill(a.couleur);
+        }
+
         textAlign(CENTER, CENTER);
-        textSize(14.5);
-        text(col === 11 ? `${roles[k]}·...` : `${roles[k]}·${notes[k].lettre}`, x, y);
+        textSize(estCommune ? 15.5 : 14.5);
+        text(col === 11 ? '...' : degGamme, x, y);
       });
 
-      // Chiffrage + nature à droite
-      fill(a.couleur);
+      // Compteur discret de notes communes + appellation alignée à droite
+      noStroke();
       textAlign(RIGHT, CENTER);
-      textSize(15);
-      text(`${a.n1.lettre}${a.suffixe} (${a.nature})`, tabX + tabW - 14, y);
+      fill(a.couleur);
+      textSize(13.5);
+      const texteDroite = afficherCommunes && !estActif && nbCom > 0
+        ? `${nbCom} com. · ${a.nomDegre}`
+        : a.nomDegre;
+      text(texteDroite, tabX + tabW - 14, y);
+
+      if (estEstompee) drawingContext.globalAlpha = 1;
     }
 
-    // Barre d'info + boutons en bas (alignée sur la largeur du tableau)
+    // Barre d'info + boutons en bas
     fill('#f1f5f9');
     stroke('#94a3b8');
     strokeWeight(1.4);
@@ -261,16 +375,17 @@ const Fiche05 = (() => {
     noStroke();
     textAlign(LEFT, CENTER);
     fill(actif.couleur);
-    textSize(20);
+    textSize(18.5);
     text(
-      `${actif.romain}  ·  ${actif.n1.nom} ${actif.nature} (${actif.n1.lettre}${actif.suffixe})`,
+      `${actif.romain} · ${actif.n1.nom} ${actif.nature} (${actif.n1.lettre}${actif.suffixe}) — ${actif.nomDegre}`,
       tabX + 18,
       598
     );
+
     fill(40);
     textSize(15);
     text(
-      `Degrés : 1 – ${actif.deg3} – ${actif.deg5}   |   Notes : ${actif.n1.lettre} – ${actif.n3.lettre} – ${actif.n5.lettre}`,
+      `Degrés : 1 – ${actif.deg3} – ${actif.deg5} | Notes : ${actif.n1.lettre} – ${actif.n3.lettre} – ${actif.n5.lettre}`,
       tabX + 18,
       624
     );
@@ -294,41 +409,40 @@ const Fiche05 = (() => {
     textAlign(CENTER, BASELINE);
     fill(30);
     textSize(16);
-    text('À retenir : quelle que soit la tonalité, la nature et la position des accords sont immuables.', 525, 680);
+    text('À retenir : quelle que soit la tonalité, la nature et la position des accords sont immuables.', 545, 680);
+
     fill(orange);
     textSize(14.5);
-    text('I (M) · ii (m) · iii (m) · IV (M) · V (M) · vi (m) · vii° (dim) — aucune triade augmentée.', 525, 708);
+    text('I (M) · ii (m) · iii (m) · IV (M) · V (M) · vi (m) · vii° (dim) — aucune triade augmentée.', 545, 708);
   }
 
   function click(x, y) {
     for (let i = 0; i < nbRevelees; i++) {
       const yy = yListeStart + i * pasLigne;
       if (x >= tabX && x <= tabX + tabW && y >= yy - 18 && y <= yy + 18) {
-        modeLibre = true;
-        indexActif = i;
-        jouerAccord(construireDepuisDegre(i));
+        selectionnerAccord(i);
         return true;
       }
     }
+
     for (let c = 0; c < nbCols; c++) {
-      const xc = xCol(c);
-      if (x >= xc - 15 && x <= xc + 15 && y >= 92 && y <= 212) {
-        modeLibre = true;
-        nbRevelees = 7;
-        indexActif = c % 7;
-        jouerAccord(construireDepuisDegre(indexActif));
+      const cx = xCase(stCols[c]);
+      if (x >= cx && x <= cx + caseW && y >= yGrille && y <= yGrille + hLigne * 3) {
+        selectionnerAccord(c % 7);
         return true;
       }
     }
+
     if (dans(x, y, zEcouter)) {
-      modeLibre = true;
-      jouerAccord(construireDepuisDegre(indexActif));
+      selectionnerAccord(indexActif);
       return true;
     }
+
     if (dans(x, y, zRevoir)) {
       reset();
       return true;
     }
+
     return false;
   }
 
@@ -337,10 +451,12 @@ const Fiche05 = (() => {
       const yy = yListeStart + i * pasLigne;
       if (x >= tabX && x <= tabX + tabW && y >= yy - 18 && y <= yy + 18) return true;
     }
+
     for (let c = 0; c < nbCols; c++) {
-      const xc = xCol(c);
-      if (x >= xc - 15 && x <= xc + 15 && y >= 92 && y <= 212) return true;
+      const cx = xCase(stCols[c]);
+      if (x >= cx && x <= cx + caseW && y >= yGrille && y <= yGrille + hLigne * 3) return true;
     }
+
     return dans(x, y, zEcouter) || dans(x, y, zRevoir);
   }
 
